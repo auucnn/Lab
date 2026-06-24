@@ -299,15 +299,21 @@ class LabSshToolTest {
     }
 
     @Test
-    fun localSshdExecAndSftpRoundTrip() = runBlocking {
+    fun localSshdExecAndSftpRoundTrip() {
+        assumeTrue(
+            "local sshd round-trip is an opt-in integration test on CI",
+            System.getenv("CI")?.equals("true", ignoreCase = true) != true ||
+                System.getenv("LAB_RUN_LOCAL_SSHD_TESTS") == "true",
+        )
         assumeTrue(commandExists("sshd"))
         assumeTrue(commandExists("ssh-keygen"))
-        val tempDir = File(createTempDirectory(prefix = "lab-ssh-test-").pathString)
-        var sshd: Process? = null
-        try {
-            val fixture = startLocalSshd(tempDir)
-            sshd = fixture.process
-            val tool = LabSshTool()
+        runBlocking {
+            val tempDir = File(createTempDirectory(prefix = "lab-ssh-test-").pathString)
+            var sshd: Process? = null
+            try {
+                val fixture = startLocalSshd(tempDir)
+                sshd = fixture.process
+                val tool = LabSshTool()
 
             val execOutput = JSONObject(
                 tool.execute(
@@ -845,10 +851,11 @@ class LabSshToolTest {
                     .getJSONArray("sha256_manifest")
                     .let { manifest -> (0 until manifest.length()).all { index -> manifest.getJSONObject(index).getBoolean("sha256_verified") } },
             )
-        } finally {
-            sshd?.destroy()
-            sshd?.waitFor()
-            tempDir.deleteRecursively()
+            } finally {
+                sshd?.destroy()
+                sshd?.waitFor()
+                tempDir.deleteRecursively()
+            }
         }
     }
 }
