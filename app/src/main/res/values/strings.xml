@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lab</string>
+    <string name="lab_accessibility_service_summary">Lab GUI driver</string>
+    <string name="lab_accessibility_service_description">Allows Lab to observe and operate the local screen for runtime GUI actions.</string>
+</resources>
